@@ -30,7 +30,8 @@ export class NgxColorSchemesModule {
   constructor(@Optional() @SkipSelf() parentModule: NgxColorSchemesModule) {
     if (parentModule) {
       throw new Error(
-        'NgxColorSchemesModule is already loaded. Import it in the AppModule only.'
+        'NgxColorSchemesModule is already loaded. Import NgxColorSchemesModule.forRoot() once in the root module only. ' +
+          'Elsewhere import NgxColorSchemesComponent directly.'
       );
     }
   }
