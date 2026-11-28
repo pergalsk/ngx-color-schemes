@@ -1,12 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NgxColorSchemesComponent } from './ngx-color-schemes.component';
+import { SCHEMES } from './ngx-color-schemes.types';
 
 describe('NgxColorSchemesComponent', () => {
   let component: NgxColorSchemesComponent;
   let fixture: ComponentFixture<NgxColorSchemesComponent>;
+  let host: HTMLElement;
 
   beforeEach(async () => {
+    localStorage.clear();
+
     await TestBed.configureTestingModule({
       imports: [ NgxColorSchemesComponent ]
     })
@@ -14,7 +18,12 @@ describe('NgxColorSchemesComponent', () => {
 
     fixture = TestBed.createComponent(NgxColorSchemesComponent);
     component = fixture.componentInstance;
+    host = fixture.nativeElement;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
   });
 
   it('should create', () => {
@@ -25,5 +34,33 @@ describe('NgxColorSchemesComponent', () => {
     const svg: SVGElement | null = fixture.nativeElement.querySelector('svg');
     expect(svg).toBeTruthy();
     expect(svg?.getAttribute('width')).toBe('32');
+  });
+
+  it('should update the icon when size changes', () => {
+    fixture.componentRef.setInput('size', 48);
+    fixture.detectChanges();
+    const svg: SVGElement | null = host.querySelector('svg');
+    expect(svg?.getAttribute('width')).toBe('48');
+  });
+
+  it('should be an accessible button', () => {
+    expect(host.getAttribute('role')).toBe('button');
+    expect(host.getAttribute('tabindex')).toBe('0');
+    expect(host.getAttribute('aria-label')).toBe('Color scheme: system');
+  });
+
+  it('should toggle on Enter and update aria-label', () => {
+    host.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(component.scheme).toBe(SCHEMES.LIGHT);
+    expect(host.getAttribute('aria-label')).toBe('Color scheme: light');
+  });
+
+  it('should toggle on Space and prevent page scroll', () => {
+    const event = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+    host.dispatchEvent(event);
+    fixture.detectChanges();
+    expect(component.scheme).toBe(SCHEMES.LIGHT);
+    expect(event.defaultPrevented).toBeTrue();
   });
 });
