@@ -9,6 +9,68 @@ This library was generated with [Angular CLI](https://github.com/angular/angular
 | 2.x | 22+ |
 | 1.x | 17 |
 
+## Usage
+
+### Standalone apps
+
+Provide the config in your app config:
+
+```ts
+import { ApplicationConfig } from '@angular/core';
+import { provideColorSchemes } from 'ngx-color-schemes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideColorSchemes({
+      lightSchemeClass: 'light-theme',
+      darkSchemeClass: 'dark-theme',
+    }),
+  ],
+};
+```
+
+Then import `NgxColorSchemesComponent` in any component that uses it:
+
+```ts
+import { Component } from '@angular/core';
+import { NgxColorSchemesComponent } from 'ngx-color-schemes';
+
+@Component({
+  selector: 'app-header',
+  imports: [NgxColorSchemesComponent],
+  template: `<ngx-color-schemes></ngx-color-schemes>`,
+})
+export class HeaderComponent {}
+```
+
+### NgModule apps
+
+Import `NgxColorSchemesModule.forRoot()` **once**, in the root module:
+
+```ts
+@NgModule({
+  imports: [
+    NgxColorSchemesModule.forRoot({
+      lightSchemeClass: 'light-theme',
+      darkSchemeClass: 'dark-theme',
+    }),
+  ],
+})
+export class AppModule {}
+```
+
+Importing `NgxColorSchemesModule` in a second module throws an error. In other modules or standalone components, import `NgxColorSchemesComponent` directly.
+
+### Icon components
+
+The icon components are exported too and can be imported on their own:
+
+- `NgxIconLightComponent` (`<ngx-icon-light>`)
+- `NgxIconDarkComponent` (`<ngx-icon-dark>`)
+- `NgxIconSystemComponent` (`<ngx-icon-system>`)
+
+Each has an optional `size` input.
+
 ## Code scaffolding
 
 Run `ng generate component component-name --project ngx-color-schemes` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module --project ngx-color-schemes`.
