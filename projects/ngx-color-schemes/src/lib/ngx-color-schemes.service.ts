@@ -1,5 +1,13 @@
 // @angular/core v20: DOCUMENT moved from @angular/common to @angular/core
-import { Injectable, Inject, Optional, DOCUMENT } from '@angular/core';
+import {
+  Injectable,
+  Inject,
+  Optional,
+  DOCUMENT,
+  PLATFORM_ID,
+  inject,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import {
   Observable,
   Observer,
@@ -31,6 +39,9 @@ export class NgxColorSchemesService {
   public readonly schemeChange: Observable<Scheme>;
 
   private readonly userSchemeSubject;
+
+  // localStorage and window.matchMedia exist only in the browser (SSR safe)
+  private readonly isBrowser: boolean = isPlatformBrowser(inject(PLATFORM_ID));
 
   private readonly storageKey: string = 'color-scheme-preference';
   private readonly mediaQuery: string = '(prefers-color-scheme: dark)';
@@ -82,7 +93,10 @@ export class NgxColorSchemesService {
   }
 
   getScheme(): SystemScheme | UserScheme {
-    return this.loadUserScheme() || this.getSystemPreference();
+    const userScheme: UserScheme = this.loadUserScheme();
+    return userScheme === SCHEMES.SYSTEM
+      ? this.getSystemPreference()
+      : userScheme;
   }
 
   setLightScheme(): void {
@@ -100,18 +114,19 @@ export class NgxColorSchemesService {
   // Usage: Use this method for application scheme initialization
   // in root app component ngOnInit or ngAfterViewInit.
   setPreferredScheme(): void {
-    const className: string | null = localStorage.getItem(this.storageKey);
-    if (
-      className == null ||
-      !this.document?.documentElement ||
-      this.document.documentElement.classList.contains(className)
-    ) {
+    // only known scheme classes are applied (unknown stored value = SYSTEM)
+    const className: string | null = this.getClassName(this.loadUserScheme());
+    if (className == null || !this.document?.documentElement) {
       return;
     }
+    this.document.documentElement.classList.remove(...this.classList);
     this.document.documentElement.classList.add(className);
   }
 
   getSystemPreference(): SystemScheme {
+    if (!this.isBrowser || typeof window.matchMedia !== 'function') {
+      return SCHEMES.LIGHT;
+    }
     return window.matchMedia(this.mediaQuery).matches
       ? SCHEMES.DARK
       : SCHEMES.LIGHT;
@@ -119,8 +134,10 @@ export class NgxColorSchemesService {
 
   setUserScheme(scheme: UserScheme): void {
     const className: string | null = this.getClassName(scheme);
-    this.document.documentElement.classList.remove(...this.classList);
-    className && this.document.documentElement.classList.add(className);
+    if (this.document?.documentElement) {
+      this.document.documentElement.classList.remove(...this.classList);
+      className && this.document.documentElement.classList.add(className);
+    }
     this.storeUserScheme(className);
     this.userSchemeSubject.next(scheme);
   }
@@ -154,6 +171,10 @@ export class NgxColorSchemesService {
   ): Unsubscribable {
     observer.next(this.getSystemPreference()); // initial emit
 
+    if (!this.isBrowser || typeof window.matchMedia !== 'function') {
+      return { unsubscribe(): void {} };
+    }
+
     const handleChange = (event: MediaQueryListEvent): void => {
       const scheme: SystemScheme = event.matches ? SCHEMES.DARK : SCHEMES.LIGHT;
       observer.next(scheme);
@@ -172,19 +193,33 @@ export class NgxColorSchemesService {
   }
 
   private loadUserScheme(): UserScheme {
-    const className: string | null = localStorage.getItem(this.storageKey);
-    return this.getSchemeName(className);
+    if (!this.isBrowser) {
+      return SCHEMES.SYSTEM;
+    }
+    try {
+      const className: string | null = localStorage.getItem(this.storageKey);
+      return this.getSchemeName(className);
+    } catch {
+      return SCHEMES.SYSTEM; // storage blocked
+    }
   }
 
   private storeUserScheme(scheme?: string | null): void {
-    if (!scheme) {
-      localStorage.removeItem(this.storageKey);
+    if (!this.isBrowser) {
       return;
     }
-    if (!this.classList.includes(scheme)) {
-      return;
+    try {
+      if (!scheme) {
+        localStorage.removeItem(this.storageKey);
+        return;
+      }
+      if (!this.classList.includes(scheme)) {
+        return;
+      }
+      localStorage.setItem(this.storageKey, scheme);
+    } catch {
+      // storage blocked or full: no persistence
     }
-    localStorage.setItem(this.storageKey, scheme);
   }
 
   private distinctArrSchemes(
