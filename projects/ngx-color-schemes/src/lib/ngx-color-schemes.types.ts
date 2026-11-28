@@ -3,8 +3,9 @@ export interface ColorSchemeClasses {
   darkSchemeClass: string;
 }
 
+// Contract for icon components rendered by NgxColorSchemesComponent.
 export interface NgxIconAbstract {
-  // size?: number;
+  size?: number;
 }
 
 export abstract class ColorSchemeConfig {
@@ -24,6 +25,9 @@ export enum SCHEMES {
   DARK = 'DARK',
 }
 
-export type SystemScheme = SCHEMES.LIGHT | SCHEMES.DARK; // @TODO optimize
-export type UserScheme = SCHEMES.LIGHT | SCHEMES.DARK | SCHEMES.SYSTEM;
-export type Scheme = SCHEMES.LIGHT | SCHEMES.DARK | SCHEMES.SYSTEM; // @TODO optimize
+// Scheme reported by the OS / browser.
+export type SystemScheme = Exclude<SCHEMES, SCHEMES.SYSTEM>;
+// Scheme chosen by the user (SYSTEM = follow the OS).
+export type UserScheme = SCHEMES;
+// Alias of UserScheme, kept for backward compatibility.
+export type Scheme = UserScheme;
