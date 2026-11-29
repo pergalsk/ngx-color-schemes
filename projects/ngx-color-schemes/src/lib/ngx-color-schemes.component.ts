@@ -1,32 +1,32 @@
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
-  ComponentRef,
   Input,
-  OnChanges,
-  OnDestroy,
-  SimpleChanges,
-  Type,
-  ViewChild,
-  ViewContainerRef,
+  Signal,
   inject,
 } from '@angular/core';
-import { Subscription } from 'rxjs';
-import {
-  SCHEMES,
-  UserScheme,
-  NgxIconAbstract,
-} from './ngx-color-schemes.types';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { SCHEMES, UserScheme } from './ngx-color-schemes.types';
 import { NgxColorSchemesService } from './ngx-color-schemes.service';
 import { NgxIconDarkComponent } from './icon-dark';
 import { NgxIconLightComponent } from './icon-light';
 import { NgxIconSystemComponent } from './icon-system';
 
+// Order in which a click / Enter / Space cycles the schemes.
+const SCHEME_CYCLE: readonly UserScheme[] = [
+  SCHEMES.LIGHT,
+  SCHEMES.DARK,
+  SCHEMES.SYSTEM,
+];
+
 @Component({
   selector: 'ngx-color-schemes',
-  template: `<ng-container #container></ng-container>`,
+  imports: [NgxIconLightComponent, NgxIconDarkComponent, NgxIconSystemComponent],
+  template: `@switch (scheme) {
+    @case (SCHEMES.LIGHT) { <ngx-icon-light [size]="size" /> }
+    @case (SCHEMES.DARK) { <ngx-icon-dark [size]="size" /> }
+    @case (SCHEMES.SYSTEM) { <ngx-icon-system [size]="size" /> }
+  }`,
   host: {
     role: 'button',
     tabindex: '0',
@@ -38,39 +38,24 @@ import { NgxIconSystemComponent } from './icon-system';
   styles: [':host { display: inline-block; cursor: pointer }'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NgxColorSchemesComponent
-  implements AfterViewInit, OnChanges, OnDestroy
-{
+export class NgxColorSchemesComponent {
   @Input()
   size: number = 32;
 
-  @ViewChild('container', { read: ViewContainerRef })
-  container!: ViewContainerRef;
-
-  cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
+  protected readonly SCHEMES = SCHEMES;
 
   ngxColorSchemesService: NgxColorSchemesService = inject(
     NgxColorSchemesService
   );
 
-  scheme: UserScheme = SCHEMES.SYSTEM;
+  private readonly userScheme: Signal<UserScheme> = toSignal(
+    this.ngxColorSchemesService.userSchemeChange,
+    { initialValue: SCHEMES.SYSTEM }
+  );
 
-  private componentRef?: ComponentRef<NgxIconAbstract>;
-
-  schemeChange$: Subscription =
-    this.ngxColorSchemesService.userSchemeChange.subscribe(
-      (scheme: UserScheme) => {
-        this.scheme = scheme;
-        this.cdr.markForCheck();
-        this.createIcon();
-      }
-    );
-
-  schemeMap = new Map<UserScheme, Type<NgxIconAbstract>>([
-    [SCHEMES.LIGHT, NgxIconLightComponent],
-    [SCHEMES.DARK, NgxIconDarkComponent],
-    [SCHEMES.SYSTEM, NgxIconSystemComponent],
-  ]);
+  get scheme(): UserScheme {
+    return this.userScheme();
+  }
 
   get ariaLabel(): string {
     return `Color scheme: ${this.scheme.toLowerCase()}`;
@@ -90,41 +75,7 @@ export class NgxColorSchemesComponent
   }
 
   getNextScheme(): UserScheme {
-    const keys: UserScheme[] = [...this.schemeMap.keys()];
-    const index: number = keys.indexOf(this.scheme);
-    const nextIndex: number = (index + 1) % keys.length;
-    return keys[nextIndex];
-  }
-
-  createIcon(): void {
-    if (!this.container) {
-      return;
-    }
-
-    const iconComponent = this.schemeMap.get(this.scheme);
-    if (!iconComponent) {
-      return;
-    }
-
-    this.container.clear();
-
-    this.componentRef =
-      this.container.createComponent<NgxIconAbstract>(iconComponent);
-    this.componentRef.setInput('size', this.size);
-    this.cdr.detectChanges();
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['size']) {
-      this.componentRef?.setInput('size', this.size);
-    }
-  }
-
-  ngAfterViewInit(): void {
-    this.createIcon();
-  }
-
-  ngOnDestroy(): void {
-    this.schemeChange$.unsubscribe();
+    const index: number = SCHEME_CYCLE.indexOf(this.scheme);
+    return SCHEME_CYCLE[(index + 1) % SCHEME_CYCLE.length];
   }
 }

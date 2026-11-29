@@ -83,6 +83,16 @@ describe('NgxColorSchemesComponent', () => {
     expect(host.getAttribute('aria-label')).toBe('Color scheme: dark');
   });
 
+  it('should keep the size when the service changes the scheme', () => {
+    fixture.componentRef.setInput('size', 20);
+    fixture.detectChanges();
+    TestBed.inject(NgxColorSchemesService).setLightScheme();
+    fixture.detectChanges();
+    expect(iconClass()).toBe('ngx-icon-light');
+    expect(host.querySelectorAll('svg').length).toBe(1);
+    expect(host.querySelector('svg')?.getAttribute('width')).toBe('20');
+  });
+
   it('should cycle the full order with Enter', () => {
     const order: SCHEMES[] = [];
     for (let i = 0; i < 4; i++) {
