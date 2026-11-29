@@ -38,12 +38,13 @@ export class NgxColorSchemesService {
     @Inject(DOCUMENT) private document: Document,
     @Optional() config?: ColorSchemeConfig
   ) {
-    if (config?.lightSchemeClass && config?.darkSchemeClass) {
-      this.schemeClasses = {
-        lightSchemeClass: config.lightSchemeClass,
-        darkSchemeClass: config.darkSchemeClass,
-      };
-    }
+    // partial config: missing values keep the defaults
+    this.schemeClasses = {
+      lightSchemeClass:
+        config?.lightSchemeClass || this.schemeClasses.lightSchemeClass,
+      darkSchemeClass:
+        config?.darkSchemeClass || this.schemeClasses.darkSchemeClass,
+    };
     if (config?.storageKey) {
       this.storageKey = config.storageKey;
     }

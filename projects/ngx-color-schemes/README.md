@@ -61,6 +61,18 @@ export class AppModule {}
 
 Importing `NgxColorSchemesModule` in a second module throws an error. In other modules or standalone components, import `NgxColorSchemesComponent` directly.
 
+### Config
+
+All config values are optional. Missing values keep the defaults:
+
+| Option | Default |
+|---|---|
+| `lightSchemeClass` | `light-scheme` |
+| `darkSchemeClass` | `dark-scheme` |
+| `storageKey` | `color-scheme-preference` |
+
+For example `provideColorSchemes({ darkSchemeClass: 'dark-theme' })` uses `dark-theme` and the default light class. `forRoot()` works the same way.
+
 ### Saved scheme
 
 - The chosen scheme is saved in `localStorage` as `LIGHT` or `DARK` (no value = follow the system).
