@@ -57,9 +57,9 @@ describe('NgxColorSchemesComponent', () => {
 
   it('should store the chosen scheme via the service', () => {
     host.click();
-    expect(localStorage.getItem('color-scheme-preference')).toBe('light-scheme');
+    expect(localStorage.getItem('color-scheme-preference')).toBe('LIGHT');
     host.click();
-    expect(localStorage.getItem('color-scheme-preference')).toBe('dark-scheme');
+    expect(localStorage.getItem('color-scheme-preference')).toBe('DARK');
     expect(document.documentElement.classList.contains('dark-scheme')).toBeTrue();
     host.click();
     expect(localStorage.getItem('color-scheme-preference')).toBeNull();

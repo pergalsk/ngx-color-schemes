@@ -67,6 +67,8 @@ export class NgxColorSchemesService {
       distinctUntilChanged(),
       skip(1) // no emit on subscribe, only when the effective scheme changes
     );
+
+    this.applySavedScheme(); // startup: no need to call setPreferredScheme()
   }
 
   getScheme(): SystemScheme | UserScheme {
@@ -85,16 +87,12 @@ export class NgxColorSchemesService {
     this.setUserScheme(SCHEMES.SYSTEM);
   }
 
-  // Usage: Use this method for application scheme initialization
-  // in root app component ngOnInit or ngAfterViewInit.
+  /**
+   * @deprecated The saved scheme is now applied automatically at startup.
+   * Calling it is still safe (it applies the saved scheme again).
+   */
   setPreferredScheme(): void {
-    // only known scheme classes are applied (unknown stored value = SYSTEM)
-    const className: string | null = this.getClassName(this.loadUserScheme());
-    if (className == null || !this.document?.documentElement) {
-      return;
-    }
-    this.document.documentElement.classList.remove(...this.classList);
-    this.document.documentElement.classList.add(className);
+    this.applySavedScheme();
   }
 
   getSystemPreference(): SystemScheme {
@@ -102,12 +100,8 @@ export class NgxColorSchemesService {
   }
 
   setUserScheme(scheme: UserScheme): void {
-    const className: string | null = this.getClassName(scheme);
-    if (this.document?.documentElement) {
-      this.document.documentElement.classList.remove(...this.classList);
-      className && this.document.documentElement.classList.add(className);
-    }
-    this.storeUserScheme(className);
+    this.applyScheme(scheme);
+    this.storeUserScheme(scheme);
     this.userSchemeSubject.next(scheme);
   }
 
@@ -125,26 +119,46 @@ export class NgxColorSchemesService {
     return null;
   }
 
-  private getSchemeName(className?: string | null): UserScheme {
-    if (className === this.schemeClasses.lightSchemeClass) {
-      return SCHEMES.LIGHT;
+  // The only place that swaps scheme classes on <html>.
+  private applyScheme(scheme: UserScheme): void {
+    const html: HTMLElement | undefined = this.document?.documentElement;
+    if (!html) {
+      return;
     }
-    if (className === this.schemeClasses.darkSchemeClass) {
-      return SCHEMES.DARK;
+    const className: string | null = this.getClassName(scheme);
+    html.classList.remove(...this.classList);
+    className && html.classList.add(className);
+  }
+
+  // Nothing saved (SYSTEM) = leave <html> classes as they are.
+  private applySavedScheme(): void {
+    const scheme: UserScheme = this.loadUserScheme();
+    if (scheme !== SCHEMES.SYSTEM) {
+      this.applyScheme(scheme);
     }
-    return SCHEMES.SYSTEM;
   }
 
   private loadUserScheme(): UserScheme {
-    return this.getSchemeName(this.storage.getItem(this.storageKey));
+    const value: string | null = this.storage.getItem(this.storageKey);
+    if (value === SCHEMES.LIGHT || value === SCHEMES.DARK) {
+      return value;
+    }
+    // old versions saved the class name: read it and save the scheme instead
+    const scheme: UserScheme =
+      value === this.schemeClasses.lightSchemeClass
+        ? SCHEMES.LIGHT
+        : value === this.schemeClasses.darkSchemeClass
+          ? SCHEMES.DARK
+          : SCHEMES.SYSTEM;
+    if (scheme !== SCHEMES.SYSTEM) {
+      this.storeUserScheme(scheme);
+    }
+    return scheme;
   }
 
-  private storeUserScheme(scheme?: string | null): void {
-    if (!scheme) {
+  private storeUserScheme(scheme: UserScheme): void {
+    if (scheme === SCHEMES.SYSTEM) {
       this.storage.removeItem(this.storageKey);
-      return;
-    }
-    if (!this.classList.includes(scheme)) {
       return;
     }
     this.storage.setItem(this.storageKey, scheme);

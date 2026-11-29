@@ -113,7 +113,7 @@ describe('NgxColorSchemesService', () => {
       service.setUserScheme(SCHEMES.DARK);
       expect(html.classList.contains('dark-scheme')).toBeTrue();
       expect(html.classList.contains('light-scheme')).toBeFalse();
-      expect(storage.getItem(STORAGE_KEY)).toBe('dark-scheme');
+      expect(storage.getItem(STORAGE_KEY)).toBe(SCHEMES.DARK);
     });
 
     it('setUserScheme(LIGHT) adds light class and stores it', () => {
@@ -121,7 +121,7 @@ describe('NgxColorSchemesService', () => {
       service.setUserScheme(SCHEMES.LIGHT);
       expect(html.classList.contains('light-scheme')).toBeTrue();
       expect(html.classList.contains('dark-scheme')).toBeFalse();
-      expect(storage.getItem(STORAGE_KEY)).toBe('light-scheme');
+      expect(storage.getItem(STORAGE_KEY)).toBe(SCHEMES.LIGHT);
     });
 
     it('setUserScheme(SYSTEM) removes classes and stored value', () => {
@@ -192,8 +192,65 @@ describe('NgxColorSchemesService', () => {
     });
   });
 
+  // #21
+  describe('startup and stored value', () => {
+    it('applies saved scheme when created', () => {
+      html.classList.add('light-scheme');
+      storage.setItem(STORAGE_KEY, SCHEMES.DARK);
+      create();
+      expect(html.classList.contains('dark-scheme')).toBeTrue();
+      expect(html.classList.contains('light-scheme')).toBeFalse();
+    });
+
+    it('leaves classes alone when nothing is saved', () => {
+      html.classList.add('light-scheme');
+      create();
+      expect(html.classList.contains('light-scheme')).toBeTrue();
+    });
+
+    it('reads old class-name value and rewrites it as scheme', () => {
+      storage.setItem(STORAGE_KEY, 'dark-scheme');
+      const service: NgxColorSchemesService = create();
+      expect(html.classList.contains('dark-scheme')).toBeTrue();
+      expect(service.getScheme()).toBe(SCHEMES.DARK);
+      expect(storage.getItem(STORAGE_KEY)).toBe(SCHEMES.DARK);
+    });
+
+    it('rewrites old custom class-name value', () => {
+      storage.setItem('my-key', 'my-light');
+      create([
+        provideColorSchemes({
+          lightSchemeClass: 'my-light',
+          darkSchemeClass: 'my-dark',
+          storageKey: 'my-key',
+        }),
+      ]);
+      expect(html.classList.contains('my-light')).toBeTrue();
+      expect(storage.getItem('my-key')).toBe(SCHEMES.LIGHT);
+    });
+
+    it('keeps saved choice when class names change in config', () => {
+      storage.setItem(STORAGE_KEY, SCHEMES.DARK);
+      create([
+        provideColorSchemes({
+          lightSchemeClass: 'my-light',
+          darkSchemeClass: 'my-dark',
+        }),
+      ]);
+      expect(html.classList.contains('my-dark')).toBeTrue();
+    });
+
+    it('treats unknown stored value as SYSTEM and keeps it', () => {
+      storage.setItem(STORAGE_KEY, 'unknown-class');
+      system.set(SCHEMES.DARK);
+      const service: NgxColorSchemesService = create();
+      expect(service.getScheme()).toBe(SCHEMES.DARK);
+      expect(storage.getItem(STORAGE_KEY)).toBe('unknown-class');
+    });
+  });
+
   it('userSchemeChange emits stored scheme first, then changes without duplicates', () => {
-    storage.setItem(STORAGE_KEY, 'light-scheme');
+    storage.setItem(STORAGE_KEY, SCHEMES.LIGHT);
     const service: NgxColorSchemesService = create();
     const values: UserScheme[] = [];
     const sub = service.userSchemeChange.subscribe((s) => values.push(s));
@@ -321,13 +378,13 @@ describe('NgxColorSchemesService', () => {
       service.setDarkScheme();
       expect(html.classList.contains('my-dark')).toBeTrue();
       expect(html.classList.contains('dark-scheme')).toBeFalse();
-      expect(storage.getItem(KEY)).toBe('my-dark');
+      expect(storage.getItem(KEY)).toBe(SCHEMES.DARK);
       expect(storage.getItem(STORAGE_KEY)).toBeNull();
 
       service.setLightScheme();
       expect(html.classList.contains('my-light')).toBeTrue();
       expect(html.classList.contains('my-dark')).toBeFalse();
-      expect(storage.getItem(KEY)).toBe('my-light');
+      expect(storage.getItem(KEY)).toBe(SCHEMES.LIGHT);
     });
 
     it('reads stored custom class from custom key', () => {
@@ -354,7 +411,7 @@ describe('NgxColorSchemesService', () => {
       service.setLightScheme();
       expect(html.classList.contains('light-scheme')).toBeTrue();
       expect(html.classList.contains('my-light')).toBeFalse();
-      expect(storage.getItem(STORAGE_KEY)).toBe('light-scheme');
+      expect(storage.getItem(STORAGE_KEY)).toBe(SCHEMES.LIGHT);
     });
   });
 });

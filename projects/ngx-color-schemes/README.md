@@ -61,6 +61,13 @@ export class AppModule {}
 
 Importing `NgxColorSchemesModule` in a second module throws an error. In other modules or standalone components, import `NgxColorSchemesComponent` directly.
 
+### Saved scheme
+
+- The chosen scheme is saved in `localStorage` as `LIGHT` or `DARK` (no value = follow the system).
+- The saved scheme is applied to `<html>` automatically at startup when you use `provideColorSchemes()` or `forRoot()`. Without them, it is applied when the service is first created.
+- You no longer need to call `setPreferredScheme()`. It is deprecated but still safe to call.
+- Older versions saved the CSS class name. Those values are still read and rewritten as `LIGHT` / `DARK`, so you can rename classes in the config without losing the user's choice.
+
 ### Icon components
 
 The icon components are exported too and can be imported on their own:
