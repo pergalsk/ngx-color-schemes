@@ -16,13 +16,7 @@ import {
   combineLatest,
   Unsubscribable,
 } from 'rxjs';
-import {
-  distinctUntilChanged,
-  startWith,
-  map,
-  pairwise,
-  filter,
-} from 'rxjs/operators';
+import { distinctUntilChanged, map, skip } from 'rxjs/operators';
 import {
   ColorSchemeClasses,
   ColorSchemeConfig,
@@ -31,6 +25,7 @@ import {
   SystemScheme,
   UserScheme,
 } from './ngx-color-schemes.types';
+import { resolveScheme } from './ngx-color-schemes.resolve';
 
 @Injectable({ providedIn: 'root' })
 export class NgxColorSchemesService {
@@ -78,25 +73,16 @@ export class NgxColorSchemesService {
       this.systemSchemeChange,
       this.userSchemeChange,
     ]).pipe(
-      startWith<[SystemScheme, UserScheme]>([
-        this.getSystemPreference(),
-        this.loadUserScheme(),
-      ]),
-      distinctUntilChanged(this.distinctArrSchemes),
-      pairwise(),
-      map(this.chooseSchemeValue),
-      filter(
-        (scheme: Scheme): boolean =>
-          scheme === SCHEMES.LIGHT || scheme === SCHEMES.DARK
-      )
+      map(([system, user]: [SystemScheme, UserScheme]) =>
+        resolveScheme(user, system)
+      ),
+      distinctUntilChanged(),
+      skip(1) // no emit on subscribe, only when the effective scheme changes
     );
   }
 
   getScheme(): SystemScheme | UserScheme {
-    const userScheme: UserScheme = this.loadUserScheme();
-    return userScheme === SCHEMES.SYSTEM
-      ? this.getSystemPreference()
-      : userScheme;
+    return resolveScheme(this.loadUserScheme(), this.getSystemPreference());
   }
 
   setLightScheme(): void {
@@ -220,37 +206,5 @@ export class NgxColorSchemesService {
     } catch {
       // storage blocked or full: no persistence
     }
-  }
-
-  private distinctArrSchemes(
-    prev: [SystemScheme, UserScheme],
-    curr: [SystemScheme, UserScheme]
-  ): boolean {
-    return prev[0] === curr[0] && prev[1] === curr[1];
-  }
-
-  private chooseSchemeValue([[prevSys, prevUsr], [nextSys, nextUsr]]: [
-    [SystemScheme, UserScheme],
-    [SystemScheme, UserScheme]
-  ]): Scheme {
-    // set 'SYSTEM' as null for better handling
-    const _nextUsr = nextUsr === SCHEMES.SYSTEM ? null : nextUsr;
-    const _prevUsr = prevUsr === SCHEMES.SYSTEM ? null : prevUsr;
-
-    if (
-      (_prevUsr !== _nextUsr && _prevUsr && _nextUsr) ||
-      (_prevUsr !== _nextUsr && prevSys !== _nextUsr && !_prevUsr)
-    ) {
-      return _nextUsr || SCHEMES.SYSTEM;
-    }
-
-    if (
-      (prevSys !== nextSys && !_prevUsr && !_nextUsr) ||
-      (_prevUsr !== _nextUsr && _prevUsr !== nextSys && !_nextUsr)
-    ) {
-      return nextSys || SCHEMES.SYSTEM;
-    }
-
-    return SCHEMES.SYSTEM;
   }
 }
