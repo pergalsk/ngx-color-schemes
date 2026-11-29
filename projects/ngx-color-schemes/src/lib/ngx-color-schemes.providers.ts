@@ -7,8 +7,9 @@ import {
 import { ColorSchemeConfig } from './ngx-color-schemes.types';
 import { NgxColorSchemesService } from './ngx-color-schemes.service';
 
+// Partial config is fine: missing values keep the defaults.
 export function provideColorSchemes(
-  config: ColorSchemeConfig
+  config: Partial<ColorSchemeConfig>
 ): EnvironmentProviders {
   return makeEnvironmentProviders([
     { provide: ColorSchemeConfig, useValue: config },

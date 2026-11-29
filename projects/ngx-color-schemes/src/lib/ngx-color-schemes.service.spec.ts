@@ -401,17 +401,29 @@ describe('NgxColorSchemesService', () => {
     });
   });
 
+  // #23
   describe('partial config', () => {
-    it('keeps default classes when only one class is given', () => {
+    it('uses the given class and default for the other one', () => {
       const service: NgxColorSchemesService = create([
-        provideColorSchemes({
-          lightSchemeClass: 'my-light',
-        } as unknown as { lightSchemeClass: string; darkSchemeClass: string }),
+        provideColorSchemes({ lightSchemeClass: 'my-light' }),
       ]);
       service.setLightScheme();
-      expect(html.classList.contains('light-scheme')).toBeTrue();
+      expect(html.classList.contains('my-light')).toBeTrue();
+      expect(html.classList.contains('light-scheme')).toBeFalse();
+      service.setDarkScheme();
+      expect(html.classList.contains('dark-scheme')).toBeTrue();
       expect(html.classList.contains('my-light')).toBeFalse();
-      expect(storage.getItem(STORAGE_KEY)).toBe(SCHEMES.LIGHT);
+      expect(storage.getItem(STORAGE_KEY)).toBe(SCHEMES.DARK);
+    });
+
+    it('uses only storageKey and default classes', () => {
+      const service: NgxColorSchemesService = create([
+        provideColorSchemes({ storageKey: 'my-key' }),
+      ]);
+      service.setDarkScheme();
+      expect(html.classList.contains('dark-scheme')).toBeTrue();
+      expect(storage.getItem('my-key')).toBe(SCHEMES.DARK);
+      expect(storage.getItem(STORAGE_KEY)).toBeNull();
     });
   });
 });
