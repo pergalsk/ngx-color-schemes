@@ -1,6 +1,7 @@
 {
-  "name": "ngx-color-schemes",
-  "version": "1.1.0",
+  "name": "ngx-color-schemes-workspace",
+  "version": "0.0.0",
+  "private": true,
   "author": "Peter Gál",
   "license": "MIT",
   "scripts": {
