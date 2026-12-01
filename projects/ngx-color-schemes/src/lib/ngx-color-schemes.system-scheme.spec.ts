@@ -26,7 +26,9 @@ function mockMatchMedia(dark: boolean): MediaQueryMock {
       fn: (event: MediaQueryListEvent) => void
     ) => {
       const index: number = listeners.indexOf(fn);
-      index > -1 && listeners.splice(index, 1);
+      if (index > -1) {
+        listeners.splice(index, 1);
+      }
     },
   } as unknown as MediaQueryList;
 

@@ -269,7 +269,9 @@ describe('NgxColorSchemesService', () => {
     let unsubscribe: () => void;
 
     function setup(dark: boolean, stored?: string): void {
-      stored && storage.setItem(STORAGE_KEY, stored);
+      if (stored) {
+        storage.setItem(STORAGE_KEY, stored);
+      }
       system.set(dark ? SCHEMES.DARK : SCHEMES.LIGHT);
       service = create();
       values = [];

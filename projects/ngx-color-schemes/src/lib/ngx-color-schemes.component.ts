@@ -40,7 +40,7 @@ const SCHEME_CYCLE: readonly UserScheme[] = [
 })
 export class NgxColorSchemesComponent {
   @Input()
-  size: number = 32;
+  size = 32;
 
   protected readonly SCHEMES = SCHEMES;
 

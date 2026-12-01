@@ -1,6 +1,6 @@
 // @angular/core v20: DOCUMENT moved from @angular/common to @angular/core
-import { Injectable, Inject, Optional, DOCUMENT, inject } from '@angular/core';
-import { Observable, Subject, BehaviorSubject, combineLatest } from 'rxjs';
+import { Injectable, DOCUMENT, inject } from '@angular/core';
+import { Observable, BehaviorSubject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map, skip } from 'rxjs/operators';
 import {
   ColorSchemeClasses,
@@ -22,6 +22,8 @@ export class NgxColorSchemesService {
 
   private readonly userSchemeSubject;
 
+  private readonly document: Document = inject(DOCUMENT);
+
   // browser access (SSR safe defaults are picked by the adapters)
   private readonly storage: ColorSchemeStorage = inject(ColorSchemeStorage);
   private readonly systemSource: SystemSchemeSource =
@@ -34,10 +36,10 @@ export class NgxColorSchemesService {
     darkSchemeClass: 'dark-scheme',
   };
 
-  constructor(
-    @Inject(DOCUMENT) private document: Document,
-    @Optional() config?: ColorSchemeConfig
-  ) {
+  constructor() {
+    const config: ColorSchemeConfig | null = inject(ColorSchemeConfig, {
+      optional: true,
+    });
     // partial config: missing values keep the defaults
     this.schemeClasses = {
       lightSchemeClass:
@@ -128,7 +130,9 @@ export class NgxColorSchemesService {
     }
     const className: string | null = this.getClassName(scheme);
     html.classList.remove(...this.classList);
-    className && html.classList.add(className);
+    if (className) {
+      html.classList.add(className);
+    }
   }
 
   // Nothing saved (SYSTEM) = leave <html> classes as they are.
