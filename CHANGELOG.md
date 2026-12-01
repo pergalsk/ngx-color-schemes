@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-01
+
+### Changed
+
+- `NgxColorSchemesService` uses `inject()` instead of constructor parameters. This only matters if you create the service by hand with `new NgxColorSchemesService(...)`.
+- The library is built with `@angular/build:library`. The published `package.json` now also has `main` and `types` fields.
+
+### Added
+
+- The package includes the README, `LICENSE` (MIT) and this CHANGELOG.
+
 ## [2.0.0] - 2026-11-30
 
 ### Breaking changes
@@ -44,4 +55,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 0.3.x: Angular 17.
 - 1.0.x: published by mistake. Do not use it.
 
+[2.0.1]: https://github.com/pergalsk/ngx-color-schemes/releases/tag/v2.0.1
 [2.0.0]: https://github.com/pergalsk/ngx-color-schemes/releases/tag/v2.0.0
