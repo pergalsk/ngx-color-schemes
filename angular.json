@@ -31,6 +31,16 @@
             "tsConfig": "projects/ngx-color-schemes/tsconfig.spec.json",
             "karmaConfig": "projects/ngx-color-schemes/karma.conf.js"
           }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/ngx-color-schemes/**/*.ts",
+              "projects/ngx-color-schemes/**/*.html"
+            ],
+            "eslintConfig": "projects/ngx-color-schemes/eslint.config.js"
+          }
         }
       }
     },
@@ -123,6 +133,9 @@
     }
   },
   "cli": {
-    "analytics": false
+    "analytics": false,
+    "schematicCollections": [
+      "angular-eslint"
+    ]
   }
 }
