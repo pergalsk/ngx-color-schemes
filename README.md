@@ -230,6 +230,7 @@ providers: [
 
 ```sh
 npm install
+npm start                      # demo app at http://localhost:4200 (uses the library source)
 npm run build:lib              # build to dist/ngx-color-schemes and copy README, LICENSE, CHANGELOG
 npx ng test ngx-color-schemes  # unit tests (Karma)
 ```

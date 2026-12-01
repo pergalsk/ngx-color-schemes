@@ -12,7 +12,7 @@
     "sourceMap": true,
     "paths": {
       "ngx-color-schemes": [
-        "./dist/ngx-color-schemes"
+        "./projects/ngx-color-schemes/src/public-api.ts"
       ]
     },
     "declaration": false,
