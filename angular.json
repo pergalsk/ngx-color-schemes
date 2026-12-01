@@ -10,9 +10,9 @@
       "prefix": "lib",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
-            "project": "projects/ngx-color-schemes/ng-package.json"
+            "tsConfig": "projects/ngx-color-schemes/tsconfig.lib.json"
           },
           "configurations": {
             "production": {
